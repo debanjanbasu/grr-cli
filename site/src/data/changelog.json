@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T14:06:00.432Z",
+  "generatedAt": "2026-11-30T16:46:43.245Z",
   "repository": "debanjanbasu/grr-cli",
   "releases": [
     {
@@ -356,6 +356,12 @@
             {
               "description": "re-record the terminal demo from source",
               "scope": "demo",
+              "type": "chore",
+              "note": null
+            },
+            {
+              "description": "refresh download counts and archive sizes",
+              "scope": "site",
               "type": "chore",
               "note": null
             },
