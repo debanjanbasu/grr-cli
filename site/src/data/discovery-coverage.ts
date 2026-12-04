@@ -39,7 +39,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 79,
     scopes: 26,
-    revision: '20261116',
+    revision: '20261201',
     note: 'Messages, threads, drafts, labels, history, filters, forwarding, send-as, and settings.',
   },
   {
@@ -57,7 +57,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v3',
     methods: 64,
     scopes: 10,
-    revision: '20261117',
+    revision: '20261123',
     note: 'Files, permissions, comments, revisions, changes, drives, and team drives.',
   },
   {
@@ -66,7 +66,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 24,
     scopes: 12,
-    revision: '20261130',
+    revision: '20261201',
     note: 'Contacts, connections, other contacts, contact groups, and directory people.',
   },
   {
@@ -84,7 +84,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 10,
     scopes: 6,
-    revision: '20261115',
+    revision: '20261124',
     note: 'Form bodies, responses, publish settings, and push-notification watches.',
   },
   {
@@ -138,7 +138,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1beta',
     methods: 55,
     scopes: 2,
-    revision: '20261201',
+    revision: '20261202',
     note: 'Accounts, properties, data streams, custom dimensions and metrics, conversion events, and the Ads and Firebase links.',
   },
   {
@@ -147,7 +147,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1beta',
     methods: 11,
     scopes: 2,
-    revision: '20261201',
+    revision: '20261202',
     note: 'Run reports — standard, realtime, pivot, and batch — plus compatibility checks, metadata, and audience exports.',
   },
   {
@@ -156,7 +156,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 11,
     scopes: 2,
-    revision: '20261130',
+    revision: '20261202',
     note: 'Search analytics queries, sitemaps, sites, and URL inspection.',
   },
 ];
