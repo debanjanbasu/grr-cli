@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-03T03:47:32.446Z",
+  "generatedAt": "2026-12-04T05:12:03.352Z",
   "services": {
     "gmail": {
       "methods": 79,
       "scopes": 26,
-      "revision": "20261116"
+      "revision": "20261201"
     },
     "calendar": {
       "methods": 38,
@@ -14,12 +14,12 @@
     "drive": {
       "methods": 64,
       "scopes": 10,
-      "revision": "20261117"
+      "revision": "20261123"
     },
     "people": {
       "methods": 24,
       "scopes": 12,
-      "revision": "20261130"
+      "revision": "20261201"
     },
     "chat": {
       "methods": 56,
@@ -29,7 +29,7 @@
     "forms": {
       "methods": 10,
       "scopes": 6,
-      "revision": "20261115"
+      "revision": "20261124"
     },
     "tasks": {
       "methods": 14,
@@ -59,17 +59,17 @@
     "analyticsadmin": {
       "methods": 55,
       "scopes": 2,
-      "revision": "20261201"
+      "revision": "20261202"
     },
     "analyticsdata": {
       "methods": 11,
       "scopes": 2,
-      "revision": "20261201"
+      "revision": "20261202"
     },
     "searchconsole": {
       "methods": 11,
       "scopes": 2,
-      "revision": "20261130"
+      "revision": "20261202"
     }
   }
 }
