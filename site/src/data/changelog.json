@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T13:23:50.400Z",
+  "generatedAt": "2026-12-05T14:11:28.388Z",
   "repository": "debanjanbasu/grr-cli",
   "releases": [
     {
@@ -410,6 +410,12 @@
             {
               "description": "refresh Google Discovery index",
               "scope": "discovery",
+              "type": "chore",
+              "note": null
+            },
+            {
+              "description": "refresh download counts and archive sizes",
+              "scope": "site",
               "type": "chore",
               "note": null
             }
