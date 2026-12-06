@@ -73,9 +73,9 @@ export const discoveryServices: DiscoveryService[] = [
     name: 'chat',
     label: 'Chat',
     version: 'v1',
-    methods: 56,
+    methods: 59,
     scopes: 41,
-    revision: '20261201',
+    revision: '20261203',
     note: 'Spaces, messages, memberships, reactions, attachments, sections, and availability.',
   },
   {
@@ -120,7 +120,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 3,
     scopes: 5,
-    revision: '20261130',
+    revision: '20261202',
     note: 'Document create, read, and batch update.',
   },
   {
@@ -156,7 +156,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 11,
     scopes: 2,
-    revision: '20261202',
+    revision: '20261205',
     note: 'Search analytics queries, sitemaps, sites, and URL inspection.',
   },
 ];

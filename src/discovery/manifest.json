@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T13:18:40.059Z",
+  "generatedAt": "2026-12-06T13:28:15.601Z",
   "services": {
     "gmail": {
       "methods": 79,
@@ -22,9 +22,9 @@
       "revision": "20261202"
     },
     "chat": {
-      "methods": 56,
+      "methods": 59,
       "scopes": 41,
-      "revision": "20261201"
+      "revision": "20261203"
     },
     "forms": {
       "methods": 10,
@@ -39,7 +39,7 @@
     "docs": {
       "methods": 3,
       "scopes": 5,
-      "revision": "20261130"
+      "revision": "20261202"
     },
     "sheets": {
       "methods": 17,
@@ -69,7 +69,7 @@
     "searchconsole": {
       "methods": 11,
       "scopes": 2,
-      "revision": "20261202"
+      "revision": "20261205"
     }
   }
 }
