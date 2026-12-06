@@ -7,7 +7,7 @@
 //! regenerate with `node scripts/generate-commands.mjs` (or run it
 //! with `--check`, which exits 1 when this file is stale).
 //!
-//! Generated at: 2026-12-05T13:18:40.059Z — the index manifest's own timestamp,
+//! Generated at: 2026-12-06T13:28:15.601Z — the index manifest's own timestamp,
 //! so regeneration is byte-identical until the index actually changes.
 //!
 //! Shape:
@@ -29,11 +29,11 @@
 //! schemas are not part of the distilled index, so POST/PATCH/PUT
 //! bodies pass through `--params` / `--body-file` verbatim.
 //!
-//! Numbers: 14 services, 403 methods, 403 leaves, 96 resource groups, 997 typed flags.
+//! Numbers: 14 services, 406 methods, 406 leaves, 97 resource groups, 1003 typed flags.
 
 /// When the generator last ran, taken from the Discovery index
 /// manifest's own timestamp so it only moves when the index moves.
-pub const GENERATED_AT: &str = "2026-12-05T13:18:40.059Z";
+pub const GENERATED_AT: &str = "2026-12-06T13:28:15.601Z";
 
 #[rustfmt::skip] // mechanical output; formatting it would churn every diff
 pub mod tree {
@@ -2334,6 +2334,55 @@ pub mod tree {
             .subcommand(leaf_chat_spaces_space_events_list())
     }
 
+    // chat.spaces.threads.get
+    fn leaf_chat_spaces_threads_get() -> Command {
+        Command::new("chat.spaces.threads.get")
+            .visible_alias("get")
+            .about("Gets details about a thread in a 1:1 App DM space. Supports the following types of authentication...")
+            .long_about("Gets details about a thread in a 1:1 App DM space. Supports the following types of authentication: - App authentication with the authorization scope: - `https://www.googleapis.com/auth/chat.bot` Only supported in 1:1 App DM spaces. Calls in other space types or using user authentication will return an error.")
+            .arg(Arg::new("name").long("name").value_name("NAME").required(true)
+                .help("Required. Resource name of the thread to retrieve. Format: `spaces/{space}/threads/{thread}`"))
+            .args(escape_hatch_args())
+    }
+
+    // chat.spaces.threads.list
+    fn leaf_chat_spaces_threads_list() -> Command {
+        Command::new("chat.spaces.threads.list")
+            .visible_alias("list")
+            .about("Lists threads in a 1:1 App DM space. Supports the following types of authentication: - App...")
+            .long_about("Lists threads in a 1:1 App DM space. Supports the following types of authentication: - App authentication with the authorization scope: - `https://www.googleapis.com/auth/chat.bot` Only supported in 1:1 App DM spaces. Calls in other space types or using user authentication will return an error.")
+            .arg(Arg::new("page-size").long("page-size").value_name("PAGE_SIZE").value_parser(clap::value_parser!(i64))
+                .help("Optional. The maximum number of threads to return. The service may return fewer than this value. If unspecified, at most 50 threads will be returned. The maximu"))
+            .arg(Arg::new("page-token").long("page-token").value_name("PAGE_TOKEN")
+                .help("Optional. A page token received from a previous `ListThreads` call. Provide this to retrieve the subsequent page."))
+            .arg(Arg::new("parent").long("parent").value_name("PARENT").required(true)
+                .help("Required. The resource name of the space to list threads from. Format: `spaces/{space}`"))
+            .args(escape_hatch_args())
+    }
+
+    // chat.spaces.threads.patch
+    fn leaf_chat_spaces_threads_patch() -> Command {
+        Command::new("chat.spaces.threads.patch")
+            .visible_alias("patch")
+            .about("Updates a thread in a 1:1 App DM space. Supports the following types of authentication: - App...")
+            .long_about("Updates a thread in a 1:1 App DM space. Supports the following types of authentication: - App authentication with the authorization scope: - `https://www.googleapis.com/auth/chat.bot` Only supported in 1:1 App DM spaces. Calls in other space types or using user authentication will return an error.")
+            .arg(Arg::new("name").long("name").value_name("NAME").required(true)
+                .help("Identifier. Resource name of the thread. Example: `spaces/{space}/threads/{thread}`"))
+            .arg(Arg::new("update-mask").long("update-mask").value_name("UPDATE_MASK")
+                .help("Required. The list of fields to update. Specifying `*` or `thread_metadata` replaces all `thread_metadata` fields, so the request must include both `title` and"))
+            .args(escape_hatch_args())
+    }
+
+    // chat.spaces.threads
+    fn group_chat_spaces_threads() -> Command {
+        Command::new("threads")
+            .about("Methods under chat.spaces.threads")
+            .subcommand_required(true)
+            .subcommand(leaf_chat_spaces_threads_get())
+            .subcommand(leaf_chat_spaces_threads_list())
+            .subcommand(leaf_chat_spaces_threads_patch())
+    }
+
     // chat.spaces
     fn group_chat_spaces() -> Command {
         Command::new("spaces")
@@ -2353,6 +2402,7 @@ pub mod tree {
             .subcommand(leaf_chat_spaces_search())
             .subcommand(leaf_chat_spaces_setup())
             .subcommand(group_chat_spaces_space_events())
+            .subcommand(group_chat_spaces_threads())
     }
 
     // chat.users.availability.get
@@ -2649,7 +2699,7 @@ pub mod tree {
     // chat
     fn service_chat() -> Command {
         Command::new("chat")
-            .about("Google Chat API operations (v1, 56 methods)")
+            .about("Google Chat API operations (v1, 59 methods)")
             .subcommand_required(true)
             .subcommand(group_chat_custom_emojis())
             .subcommand(group_chat_media())
