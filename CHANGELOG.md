@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 
-- 68 internal commits (chore 68)
+- 69 internal commits (chore 69)
 
 ### Other
 
