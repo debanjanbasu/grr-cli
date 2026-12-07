@@ -84,7 +84,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 10,
     scopes: 6,
-    revision: '20261124',
+    revision: '20261202',
     note: 'Form bodies, responses, publish settings, and push-notification watches.',
   },
   {
@@ -102,7 +102,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 14,
     scopes: 2,
-    revision: '20261201',
+    revision: '20261206',
     note: 'Task lists and the tasks inside them. See the scope caveat below.',
   },
   {
@@ -129,7 +129,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 16,
     scopes: 18,
-    revision: '20261106',
+    revision: '20261201',
     note: 'Script projects, deployments, versions, processes, and running functions.',
   },
   {
@@ -156,7 +156,7 @@ export const discoveryServices: DiscoveryService[] = [
     version: 'v1',
     methods: 11,
     scopes: 2,
-    revision: '20261205',
+    revision: '20261206',
     note: 'Search analytics queries, sitemaps, sites, and URL inspection.',
   },
 ];
