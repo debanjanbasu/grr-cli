@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T15:17:21.562Z",
+  "generatedAt": "2026-12-08T15:28:59.821Z",
   "services": {
     "gmail": {
       "methods": 79,
@@ -59,17 +59,17 @@
     "analyticsadmin": {
       "methods": 55,
       "scopes": 2,
-      "revision": "20261202"
+      "revision": "20261206"
     },
     "analyticsdata": {
       "methods": 11,
       "scopes": 2,
-      "revision": "20261202"
+      "revision": "20261206"
     },
     "searchconsole": {
       "methods": 11,
       "scopes": 2,
-      "revision": "20261206"
+      "revision": "20261207"
     }
   }
 }
