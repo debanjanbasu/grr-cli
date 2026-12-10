@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T01:51:36.840Z",
+  "generatedAt": "2026-12-10T04:23:20.095Z",
   "environment": {
     "platform": "linux",
     "arch": "arm64",
@@ -14,8 +14,8 @@
       "latestTag": "v2.5.1"
     },
     "gog": {
-      "local": "v0.48.3 (20776018 2026-12-05T19:48:02Z)",
-      "latestTag": "v0.48.3"
+      "local": "v0.49.0 (df570bf4 2026-12-09T17:37:02Z)",
+      "latestTag": "v0.49.0"
     },
     "gws": {
       "local": "gws 0.22.5",
@@ -33,25 +33,25 @@
   "grr": {
     "startup": {
       "available": true,
-      "medianMs": 6,
-      "p95Ms": 6.4,
-      "minMs": 5.6
+      "medianMs": 7,
+      "p95Ms": 8.9,
+      "minMs": 6.4
     },
     "schemaDump": {
       "available": true,
-      "medianMs": 19.9,
-      "p95Ms": 21.3,
-      "minMs": 19
+      "medianMs": 23,
+      "p95Ms": 25.4,
+      "minMs": 22.6
     },
     "apiList": {
       "available": true,
-      "medianMs": 24.3,
-      "p95Ms": 25.6,
-      "minMs": 23.2
+      "medianMs": 26.7,
+      "p95Ms": 27.1,
+      "minMs": 26.3
     },
     "memory": {
       "available": true,
-      "maxRssKb": 16992,
+      "maxRssKb": 16932,
       "runs": 15,
       "command": "grr schema"
     },
@@ -76,18 +76,18 @@
       "url": "https://github.com/openclaw/gogcli",
       "available": true,
       "obtainedVia": "path",
-      "version": "v0.48.3 (20776018 2026-12-05T19:48:02Z)",
+      "version": "v0.49.0 (df570bf4 2026-12-09T17:37:02Z)",
       "startup": {
         "available": true,
-        "medianMs": 74.8,
-        "p95Ms": 76.6,
-        "minMs": 73.2
+        "medianMs": 79.7,
+        "p95Ms": 80.5,
+        "minMs": 78.5
       },
       "schemaDump": {
         "available": true,
-        "medianMs": 163.1,
-        "p95Ms": 165.4,
-        "minMs": 158.9
+        "medianMs": 171.3,
+        "p95Ms": 175.1,
+        "minMs": 169.1
       },
       "apiList": {
         "available": false,
@@ -95,7 +95,7 @@
       },
       "memory": {
         "available": true,
-        "maxRssKb": 102168,
+        "maxRssKb": 102188,
         "runs": 15,
         "command": "gog schema"
       },
@@ -114,15 +114,15 @@
       "version": "gws 0.22.5",
       "startup": {
         "available": true,
-        "medianMs": 30.1,
-        "p95Ms": 31,
-        "minMs": 29.4
+        "medianMs": 35.5,
+        "p95Ms": 37.9,
+        "minMs": 34.4
       },
       "schemaDump": {
         "available": true,
-        "medianMs": 32.3,
-        "p95Ms": 34.3,
-        "minMs": 30.2
+        "medianMs": 37.2,
+        "p95Ms": 38.9,
+        "minMs": 36.1
       },
       "apiList": {
         "available": false,
@@ -130,7 +130,7 @@
       },
       "memory": {
         "available": true,
-        "maxRssKb": 48004,
+        "maxRssKb": 48068,
         "runs": 15,
         "command": "gws schema drive.files.list --resolve-refs"
       },
