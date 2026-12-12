@@ -6,29 +6,6 @@ rustflags = [
 ]
 
 # ──────────────────────────────────────────────────────────────────
-# build-std: rebuild core/alloc/std from source with
-# panic_immediate_abort — strips all panic formatting strings.
-# Requires: `rustup component add rust-src`
-# WARNING: panic messages become "panic in a function that cannot
-# unwind" with zero context.
-# ──────────────────────────────────────────────────────────────────
-[unstable]
-build-std = ["std", "panic_abort", "core", "alloc"]
-panic-abort-tests = true
-profile-rustflags = true
-# Gate for `panic = "immediate-abort"` in Cargo.toml. `trim-paths` used to sit
-# here as well; Cargo stabilized it in 1.101, where an unused key only warns.
-panic-immediate-abort = true
-
-# VFE (-Zvirtual-function-elimination) requires nightly + LTO + embed-bitcode=yes,
-# but the current nightly LLVM crashes with "Do not know how to promote this operator!"
-# on bumpalo/core. lto = "fat" in Cargo.toml provides whole-program DCE.
-# Release builds: clear dev flags; CI should set target-cpu per platform.
-# macOS: RUSTFLAGS="-C target-cpu=apple-m1" (M1 baseline for distribution)
-[profile.release]
-rustflags = []
-
-# ──────────────────────────────────────────────────────────────────
 # Per-target optimizations
 # NOTE: a [target.*] rustflags table REPLACES [build] rustflags —
 # cargo does not merge them. So the three --cfg flags above must be
@@ -40,17 +17,17 @@ rustflags = []
 # deterministic distribution baseline. (target-cpu=native would bake in
 # whatever CPU the release runner happens to have.)
 [target.aarch64-apple-darwin]
-rustflags = ["-C", "target-cpu=apple-m1", "-C", "panic=abort", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
+rustflags = ["-C", "target-cpu=apple-m1", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
 
 # Linux x86_64: baseline x86-64-v3 (Haswell+, AVX2/BMI2/FMA).
 [target.x86_64-unknown-linux-gnu]
-rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "panic=abort", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
+rustflags = ["-C", "target-cpu=x86-64-v3", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
 
 # Linux aarch64: portable ARMv8 baseline (generic), never the build host's
 # CPU — the release runner is an ARM64 machine (GA) whose CPU would otherwise
 # get baked into a binary distributed to older ARM boards too.
 [target.aarch64-unknown-linux-gnu]
-rustflags = ["-C", "target-cpu=generic", "-C", "panic=abort", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
+rustflags = ["-C", "target-cpu=generic", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
 linker = "aarch64-linux-gnu-gcc"
 
 # Windows x86_64: baseline x86-64-v3 (Haswell+, AVX2/BMI2/FMA) with a
@@ -60,7 +37,7 @@ linker = "aarch64-linux-gnu-gcc"
 # run" on a clean sandbox (no VC++ redistributable), which winget's
 # ValidationFailureGuide lists as a cause of Validation-Executable-Error.
 [target.x86_64-pc-windows-msvc]
-rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "target-feature=+crt-static", "-C", "panic=abort", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
+rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "target-feature=+crt-static", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
 
 # Windows on ARM: portable ARMv8 baseline (generic), never oryon-1 —
 # winget's ARM64 validation VM is Azure Ampere Altra (ARMv8.2-A), where
@@ -68,5 +45,5 @@ rustflags = ["-C", "target-cpu=x86-64-v3", "-C", "target-feature=+crt-static", "
 # (-1073741795 / 0xC000001D) after printing help. Repeat the --cfg flags:
 # a [target.*] table replaces [build].
 [target.aarch64-pc-windows-msvc]
-rustflags = ["-C", "target-cpu=generic", "-C", "target-feature=+crt-static", "-C", "panic=abort", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
+rustflags = ["-C", "target-cpu=generic", "-C", "target-feature=+crt-static", "--cfg", "reqwest_unstable", "--cfg", "hyper_unstable_ffi", "--cfg", "tokio_unstable"]
 
