@@ -225,9 +225,10 @@ jobs:
             # application correctly" (live example: winget-pkgs PR #441361);
             # every human extracting a tarball had to rename the file by hand.
             mkdir -p "stage/$name"
+            # actions/upload-artifact drops Unix executable bits.
             case "$name" in
               windows-*) cp "$bin" "stage/$name/grr.exe" ;;
-              *)         cp "$bin" "stage/$name/grr" ;;
+              *)         cp "$bin" "stage/$name/grr"; chmod 0755 "stage/$name/grr" ;;
             esac
           done
           ls -l stage/*
