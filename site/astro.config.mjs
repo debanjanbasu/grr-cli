@@ -29,7 +29,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     build: {
-      // Lightning CSS drops scroll-driven animation rules; esbuild keeps them.
+      // Keep esbuild until Vite adopts lightningcss > 1.33.0 (parcel-bundler/lightningcss#1306).
       cssMinify: 'esbuild',
     },
   },

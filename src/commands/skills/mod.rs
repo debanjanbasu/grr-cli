@@ -435,7 +435,7 @@ mod tests {
         // (base == packaged == theirs): the local edit is preserved, nothing
         // is written, and the report does not refuse.
         let merged = install_into(dir.path(), false).unwrap();
-        assert!(merged.unchanged.contains(&"grr-gmail/SKILL.md".to_string()));
+        assert!(merged.unchanged.iter().any(|i| i == "grr-gmail/SKILL.md"));
         assert!(merged.skipped.is_empty());
         assert!(merged.conflicts.is_empty());
         assert!(merged.updated.is_empty());
@@ -473,7 +473,7 @@ mod tests {
         );
 
         let forced = install_into(dir.path(), true).unwrap();
-        assert!(forced.updated.contains(&"grr-gmail/SKILL.md".to_string()));
+        assert!(forced.updated.iter().any(|i| i == "grr-gmail/SKILL.md"));
         assert_eq!(
             fs::read_to_string(&victim).unwrap(),
             embedded("grr-gmail/SKILL.md")

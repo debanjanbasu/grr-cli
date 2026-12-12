@@ -152,7 +152,7 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - name: Install site dependencies
-        run: npm install
+        run: npm ci
         working-directory: site
       - name: Type-check the Astro sources
         run: npm run check
@@ -166,6 +166,15 @@ jobs:
         working-directory: site
       - name: Build the site
         run: npm run build
+        working-directory: site
+      - name: Verify scroll-driven animations survived CSS minification
+        run: |
+          count=$( (grep -oh 'animation-timeline:' dist/_astro/*.css || true) | wc -l )
+          echo "Found $count animation-timeline: declarations in built CSS"
+          if [ "$count" -lt 25 ]; then
+            echo "::error::Expected >= 25 animation-timeline: declarations in dist/_astro/*.css, found $count"
+            exit 1
+          fi
         working-directory: site
 
   feature-subset:
