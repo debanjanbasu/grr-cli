@@ -271,6 +271,8 @@ jobs:
       contents: write
       # gh workflow run below — dispatching the release watchers.
       actions: write
+      id-token: write
+      attestations: write
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -286,6 +288,18 @@ jobs:
           tag_name: ${{ inputs.tag || github.ref_name }}
           generate_release_notes: true
           files: |
+            assets/grr-${{ inputs.tag || github.ref_name }}-windows-x86_64.zip
+            assets/grr-${{ inputs.tag || github.ref_name }}-windows-aarch64.zip
+            assets/grr-${{ inputs.tag || github.ref_name }}-linux-x86_64.tar.zst
+            assets/grr-${{ inputs.tag || github.ref_name }}-linux-aarch64.tar.zst
+            assets/grr-${{ inputs.tag || github.ref_name }}-macos-aarch64.tar.zst
+            assets/SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        timeout-minutes: 5
+        with:
+          subject-path: |
             assets/grr-${{ inputs.tag || github.ref_name }}-windows-x86_64.zip
             assets/grr-${{ inputs.tag || github.ref_name }}-windows-aarch64.zip
             assets/grr-${{ inputs.tag || github.ref_name }}-linux-x86_64.tar.zst
