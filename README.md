@@ -10,7 +10,7 @@
 [![docs.rs](https://img.shields.io/docsrs/grr-cli)](https://docs.rs/grr-cli)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Rust nightly](https://img.shields.io/badge/rust-nightly-orange.svg)](rust-toolchain.toml)
+[![Rust stable](https://img.shields.io/badge/rust-stable-orange.svg)](rust-toolchain.toml)
 [![Homebrew](https://img.shields.io/badge/homebrew-tap-FBB040?logo=homebrew&logoColor=white)](https://github.com/debanjanbasu/homebrew-tap)
 [![MCP server](https://img.shields.io/badge/MCP%20server-Glama-blue)](https://glama.ai/mcp/servers/debanjanbasu/grr-cli)
 [![Site](https://img.shields.io/badge/site-grr--cli.pages.dev-blue)](https://grr-cli.pages.dev)
@@ -36,7 +36,7 @@ grr schema
 
 Release binaries are zero-config — an OAuth client is compiled in, so `grr auth login` works immediately. Archives are `.tar.zst` (zstd level 22) on unix and `.zip` on Windows; binaries are UPX-packed with `--best --lzma` where the compressor supports it — the workflow verifies the packed copy still executes and falls back to the unpacked binary with a warning if not.
 
-**From source** (the default CLI build requires Rust nightly — see [Development](#development)):
+**From source** (builds on stable Rust — see [Development](#development)):
 
 ```sh
 cargo install --git https://github.com/debanjanbasu/grr-cli
@@ -69,7 +69,7 @@ brew install grr
 
 `brew trust` is required, not decorative: since Homebrew 4.4 third-party taps are untrusted by default, and `brew install` refuses to install a formula from an untrusted tap until you trust it once. Skipping that line is the most common first-run failure.
 
-The crates.io CLI build needs nightly Rust and `RUSTFLAGS="--cfg reqwest_unstable"` for HTTP/3; the prebuilt releases avoid that source-build step. `cargo install` also produces a binary with no embedded OAuth client, so budget five minutes for `grr auth setup` (or a `.env`) on that path.
+The crates.io CLI build needs `RUSTFLAGS="--cfg reqwest_unstable"` for HTTP/3; the prebuilt releases avoid that source-build step. `cargo install` also produces a binary with no embedded OAuth client, so budget five minutes for `grr auth setup` (or a `.env`) on that path.
 
 **Shell completions** — `grr completions <shell>` prints scripts from the same tree as `grr --help`. Bash and zsh: write the script once (refresh after upgrading); both load it lazily (the zsh script is ~2.6 MB). PowerShell and Elvish snippets below run the generator on each shell startup.
 
@@ -336,7 +336,7 @@ One shared core, no per-service client modules: the CLI speaks Discovery through
 
 ## Development
 
-grr requires Rust **nightly** — the build script fails with a clear message on any other toolchain. [rust-toolchain.toml](rust-toolchain.toml) floats on the latest nightly and supplies the components needed by the build, while [.cargo/config.toml](.cargo/config.toml) sets the `reqwest_unstable` cfg for HTTP/3.
+grr builds on Rust **stable** (MSRV in `Cargo.toml`). [rust-toolchain.toml](rust-toolchain.toml) tracks `stable` and [.cargo/config.toml](.cargo/config.toml) sets the `reqwest_unstable` cfg for HTTP/3. Pinned nightly is only used in `release-binaries.yml` for `build-std` / `panic-immediate-abort` binary-size tuning.
 
 ```sh
 cargo build
@@ -364,7 +364,7 @@ Each generator takes `--check` and exits 1 when its output is stale — that is 
 | Channel | Install | Status |
 | --- | --- | --- |
 | GitHub Releases | 5-platform binaries (macOS arm64, Linux x86_64, Linux aarch64, Windows x86_64, Windows on ARM) built on `v*` tags, UPX-packed, `.tar.zst` on unix and `.zip` on Windows | **live** — every push to main releases; [releases](https://github.com/debanjanbasu/grr-cli/releases) always carries the newest |
-| crates.io | `cargo install grr-cli` (binary installs as `grr`; needs nightly + `RUSTFLAGS="--cfg reqwest_unstable"` for the default CLI HTTP/3 build, and brings no embedded OAuth client) | **live — one crate, published on every release**. Trusted publishing uses OIDC (no stored API tokens) |
+| crates.io | `cargo install grr-cli` (binary installs as `grr`; needs `RUSTFLAGS="--cfg reqwest_unstable"` for the default CLI HTTP/3 build, and brings no embedded OAuth client) | **live — one crate, published on every release**. Trusted publishing uses OIDC (no stored API tokens) |
 | winget | `winget install debanjanbasu.grr` | **not yet published** — `node scripts/generate-winget.ts <tag>` derives the x64 + ARM64 manifests from the released archives (`grr-<tag>-winget-manifests.tar.gz`) and `release-binaries.yml` auto-submits them to `microsoft/winget-pkgs` via komac ([PR #457479](https://github.com/microsoft/winget-pkgs/pull/457479), awaiting moderator merge) |
 | Homebrew | `brew tap debanjanbasu/tap && brew trust debanjanbasu/tap && brew install grr` (tap: [debanjanbasu/homebrew-tap](https://github.com/debanjanbasu/homebrew-tap), formula `Formula/grr.rb`, updated automatically on every release) | live (arm64 macOS + x86_64/arm64 Linux) |
 

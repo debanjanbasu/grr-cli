@@ -6,7 +6,7 @@ Thank you for wanting to contribute! Please read through the following guideline
 
 ### Development Setup
 
-1. **Install Rust**: grr requires **nightly** — there is no stable path, and the build script fails with a clear message on other toolchains. [`rust-toolchain.toml`](./rust-toolchain.toml) floats on the latest nightly and supplies the components the build needs, while [`.cargo/config.toml`](./.cargo/config.toml) sets the `--cfg reqwest_unstable` flag that HTTP/3 (always compiled in) requires.
+1. **Install Rust**: grr builds on Rust **stable** (MSRV declared in `Cargo.toml`). [`rust-toolchain.toml`](./rust-toolchain.toml) selects `stable` with `clippy` and `rustfmt`, while [`.cargo/config.toml`](./.cargo/config.toml) sets `--cfg reqwest_unstable` for HTTP/3. Pinned nightly is only used by `release-binaries.yml` for release binary size tuning.
 2. **Clone the repo**: `git clone https://github.com/debanjanbasu/grr-cli.git`
 3. **OAuth client**: see [Local OAuth defaults](#local-oauth-defaults) below — either a repo-root `.env` (compiled into the binary) or `cargo run -- auth setup` (writes `~/.grr/config.toml`)
 4. **Auth**: run `cargo run -- auth login` to complete Google consent
@@ -45,6 +45,7 @@ If you add a service to the index, it goes in the `SERVICES` map in `scripts/fet
 - Run `cargo clippy --all-targets -- -D warnings` before committing — must be clean
 - Run `cargo fmt --all --check` to maintain formatting consistency
 - Ensure `cargo test` passes (green) before committing
+- Optional local security checks (enforced in CI): `cargo deny check`, `trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed .`, and `zizmor --min-severity high .github/workflows`
 
 ### Code Style
 

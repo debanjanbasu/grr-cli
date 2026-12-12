@@ -53,7 +53,7 @@ jobs:
       # gh workflow run below — waking the merge poller.
       actions: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         timeout-minutes: 2
         with:
           # Full history: the version recommendation diffs commits since
@@ -61,7 +61,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         timeout-minutes: 5
         with:
           node-version: "26"
@@ -93,32 +93,30 @@ jobs:
           echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
           echo "recommendation: bump=${BUMP:-none} next=${NEXT:-$CURRENT} current=$CURRENT"
 
-      - name: Bump Cargo.toml
+      - name: Bump Cargo.toml and Cargo.lock
         if: steps.version.outputs.bump != 'none' || inputs.force == true
         timeout-minutes: 2
         env:
           NEXT: ${{ steps.version.outputs.next }}
         run: |
-          # A deliberate re-check (force=true) of an up-to-date version has
-          # nothing to change; without this the identical sed and the empty
-          # commit red the run below.
           if [ "$NEXT" = "v$(grep -m1 '^version' Cargo.toml | sed 's/^version = "//;s/"$//')" ]; then
             echo "::notice::version $NEXT is already current; nothing to bump (forced re-check)"
             exit 0
           fi
-          # NEXT arrives with a leading "v" (v0.7.0) because that is how the
-          # generator names a version. Cargo wants a bare semver: `version =
-          # "v0.7.0"` is a hard parse error, and it is precisely what produced
-          # the orphan `vv0.6.0` tag, because tag-release.yml builds its tag as
-          # "v$VERSION" and the "v" in the manifest became a second one.
           BARE="${NEXT#v}"
           sed -i "s/^version = \".*\"/version = \"$BARE\"/" Cargo.toml
-          # Fail here, loudly, rather than letting a malformed manifest reach
-          # the tag step and the release three workflows downstream.
           if ! grep -q "^version = \"$BARE\"$" Cargo.toml; then
             echo "::error::Cargo.toml version did not land as '$BARE'"
             exit 1
           fi
+          node -e '
+            const fs = require("node:fs");
+            const v = process.argv[1];
+            const src = fs.readFileSync("Cargo.lock", "utf8");
+            const out = src.replace(/(name = "grr-cli"\r?\nversion = ")[^"]+(")/, `$1${v}$2`);
+            if (out === src) { console.error("Cargo.lock grr-cli version not updated"); process.exit(1); }
+            fs.writeFileSync("Cargo.lock", out);
+          ' "$BARE"
           grep -m1 '^version' Cargo.toml
 
       - name: Verify the other generated artifacts are current
@@ -155,9 +153,7 @@ jobs:
           # clean create instead of a non-fast-forward rejection, which would
           # otherwise make the weekly release unretryable.
           git push origin --delete "$BRANCH" 2>/dev/null || true
-          # Cargo.toml only: the changelog files belong to the changelog
-          # workflow (see the compute step), and the lock is untracked.
-          git add Cargo.toml
+          git add Cargo.toml Cargo.lock
           git commit -m "chore(release): grr $NEXT"
           git push origin "$BRANCH"
           # No `|| true` here: the open-PR guard above already exits when this

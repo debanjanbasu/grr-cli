@@ -15,7 +15,7 @@ name: Dependabot auto-merge
 # formats stay CI-gated.
 
 on:
-  pull_request_target:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- no checkout; only calls gh CLI
     types: [opened, synchronize, reopened, ready_for_review]
   # Manual re-drive: the auto-merge can race a running check or lose the
   # event entirely (rebased branch, dropped webhook); a dispatch re-runs
@@ -43,7 +43,7 @@ concurrency:
 
 jobs:
   dependabot:
-    if: github.actor == 'dependabot[bot]' || github.event_name == 'workflow_dispatch'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

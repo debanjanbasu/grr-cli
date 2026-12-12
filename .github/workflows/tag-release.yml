@@ -38,7 +38,7 @@ jobs:
       # gh workflow run below — dispatching release-binaries and publish.
       actions: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         timeout-minutes: 2
         with:
           fetch-tags: true
@@ -73,6 +73,26 @@ jobs:
              || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
             echo "$TAG already exists — nothing to do."
             exit 0
+          fi
+          # Exclude scheduled runs (audit-only). If a token-merged commit has no
+          # full CI run yet, dispatch ci.yml and wait for the next poller pass.
+          ci_runs="$(gh run list -w CI --commit "$GITHUB_SHA" --json conclusion,status,event \
+            -q '[.[] | select(.event != "schedule")]')"
+          ok="$(printf '%s' "$ci_runs" | jq '[.[] | select(.conclusion == "success")] | length')"
+          if [ "$ok" -eq 0 ]; then
+            in_flight="$(printf '%s' "$ci_runs" | jq '[.[] | select(.status != "completed")] | length')"
+            total="$(printf '%s' "$ci_runs" | jq 'length')"
+            if [ "$in_flight" -gt 0 ]; then
+              echo "::notice::CI is still running on $GITHUB_SHA; retry once green."
+              exit 1
+            elif [ "$total" -eq 0 ]; then
+              echo "::notice::No full CI run on $GITHUB_SHA; dispatching ci.yml."
+              gh workflow run ci.yml --ref main
+              exit 1
+            else
+              echo "::error::CI not green on $GITHUB_SHA"
+              exit 1
+            fi
           fi
           echo "Cargo.toml is at $VERSION with no $TAG — tagging $GITHUB_SHA."
           git config user.name "github-actions[bot]"
