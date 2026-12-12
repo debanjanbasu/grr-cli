@@ -40,6 +40,8 @@ jobs:
       GRR_DEVICE_CLIENT_ID: ${{ secrets.GRR_DEVICE_CLIENT_ID }}
       GRR_DEVICE_CLIENT_SECRET: ${{ secrets.GRR_DEVICE_CLIENT_SECRET }}
       UPX_VERSION: "5.2.1"
+      # Override rust-toolchain.toml (stable) for rust-cache and cargo.
+      RUSTUP_TOOLCHAIN: nightly-2026-12-11
     strategy:
       fail-fast: false
       matrix:
@@ -72,9 +74,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         timeout-minutes: 2
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         timeout-minutes: 10
         with:
+          toolchain: nightly-2026-12-11
           components: rust-src
       - uses: Swatinem/rust-cache@v2
         timeout-minutes: 10
@@ -83,7 +86,12 @@ jobs:
 
       - name: Build release binary
         timeout-minutes: 45
-        run: cargo build --release --target ${{ matrix.target.triple }}
+        run: >-
+          cargo build --release --locked --target ${{ matrix.target.triple }}
+          -Zbuild-std=std,panic_abort
+          -Zpanic-immediate-abort
+          --config 'profile.release.panic="immediate-abort"'
+          --config 'profile.release.trim-paths="all"'
 
       - name: Install UPX (linux)
         if: runner.os == 'Linux'

@@ -71,11 +71,9 @@ jobs:
             git --no-pager diff --stat -- src/discovery src/commands/generated.rs site/src/data/discovery-coverage.ts
           fi
 
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         if: steps.refresh.outputs.changed == 'true'
         timeout-minutes: 5
-        with:
-          components: rust-src
 
       - uses: Swatinem/rust-cache@v2
         if: steps.refresh.outputs.changed == 'true'
@@ -84,7 +82,7 @@ jobs:
       - name: Verify the Rust side still builds against the new index
         if: steps.refresh.outputs.changed == 'true'
         timeout-minutes: 10
-        run: cargo test --lib
+        run: cargo test --locked --lib
 
       - name: Summarise the delta for the PR body
         if: steps.refresh.outputs.changed == 'true'
