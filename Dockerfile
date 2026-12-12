@@ -27,6 +27,9 @@ RUN set -eux; \
     tar -xf /tmp/grr.tar -C /usr/local/bin grr; \
     chmod +x /usr/local/bin/grr; \
     rm -f /tmp/grr.tar /tmp/grr.tar.zst; \
-    grr --version | head -1
+    grr --version | head -1; \
+    useradd --uid 10001 --create-home grr
+
+USER grr
 
 ENTRYPOINT ["grr", "mcp"]

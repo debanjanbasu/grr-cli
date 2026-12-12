@@ -45,6 +45,7 @@ If you add a service to the index, it goes in the `SERVICES` map in `scripts/fet
 - Run `cargo clippy --all-targets -- -D warnings` before committing — must be clean
 - Run `cargo fmt --all --check` to maintain formatting consistency
 - Ensure `cargo test` passes (green) before committing
+- Optional local security checks (enforced in CI): `cargo deny check`, `trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed .`, and `zizmor --min-severity high .github/workflows`
 
 ### Code Style
 

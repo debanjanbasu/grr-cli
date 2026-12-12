@@ -66,20 +66,22 @@ jobs:
       # gh workflow run below — waking the merge poller.
       actions: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         timeout-minutes: 5
         with:
+          persist-credentials: false
           # The generator diffs consecutive tags, so it needs the full history
           # and every tag. A shallow clone would silently render "no changes"
           # for older releases.
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         timeout-minutes: 5
         with:
           # Matches the Node version the other script-running workflow uses.
           node-version: "26"
+          package-manager-cache: false
 
       - name: Generate CHANGELOG.md
         id: gen
@@ -148,7 +150,7 @@ jobs:
       - name: Open a pull request
         id: pr
         if: steps.gen.outputs.changed == 'true' && inputs.dry_run != true
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         timeout-minutes: 5
         with:
           author: "debanjanbasu <10209115+debanjanbasu@users.noreply.github.com>"
@@ -230,16 +232,18 @@ jobs:
       # Read-only: this job verifies, it never writes.
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         timeout-minutes: 5
         with:
+          persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         timeout-minutes: 5
         with:
           node-version: "26"
+          package-manager-cache: false
 
       - name: Report on the released version's changelog section
         timeout-minutes: 5

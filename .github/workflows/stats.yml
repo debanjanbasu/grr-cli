@@ -52,13 +52,16 @@ jobs:
       # gh workflow run below — waking the merge poller.
       actions: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         timeout-minutes: 2
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         timeout-minutes: 5
         with:
           node-version: "26"
+          package-manager-cache: false
 
       - name: Refresh stats.json
         id: gen
@@ -92,7 +95,7 @@ jobs:
       - name: Open a pull request
         id: pr
         if: steps.gen.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         timeout-minutes: 5
         with:
           author: "debanjanbasu <10209115+debanjanbasu@users.noreply.github.com>"
