@@ -1,10 +1,6 @@
 # Rust target directory
 /target/
 
-# Cargo.lock is deliberately untracked: every build resolves the latest
-# semver-compatible dependency versions instead of pinning an old lockfile.
-/Cargo.lock
-
 # IDE/editor files
 .vscode/
 .idea/
