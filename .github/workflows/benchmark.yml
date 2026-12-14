@@ -105,13 +105,9 @@ jobs:
             echo "${REASON}. Nothing was rebuilt; the committed snapshot is still current."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         if: steps.gate.outputs.skip != 'true'
         timeout-minutes: 10
-        with:
-          # The crate requires nightly + build-std; rust-src is the piece
-          # build-std needs (same as ci.yml).
-          components: rust-src
 
       - uses: Swatinem/rust-cache@v2
         if: steps.gate.outputs.skip != 'true'
@@ -126,7 +122,7 @@ jobs:
       - name: Build grr (release)
         if: steps.gate.outputs.skip != 'true'
         timeout-minutes: 25
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Obtain gog (best effort)
         if: steps.gate.outputs.skip != 'true'
