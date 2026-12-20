@@ -1,13 +1,3 @@
-# `panic = "immediate-abort"` in [profile.release] is still an unstable profile
-# key and needs a feature gate. This repo's `.cargo/config.toml` supplies one
-# locally, but the PUBLISHED manifest must parse in environments that never see
-# that file - docs.rs runs plain `cargo metadata` and failed every build with
-# "invalid Cargo.toml syntax" because of it. The manifest-level opt-in below is
-# the one gate that travels with the crate. It changes nothing for consumers:
-# the crate has always required nightly. (`trim-paths` was listed here too
-# until Cargo stabilized it in 1.101, leaving the gate unused and warning.)
-cargo-features = ["panic-immediate-abort"]
-
 [workspace]
 resolver = "2"
 
@@ -15,6 +5,7 @@ resolver = "2"
 name = "grr-cli"
 version = "2.5.1"
 edition = "2024"
+rust-version = "1.89"
 license = "MIT"
 authors = ["Debanjan Basu <debanjanbasu2006@gmail.com>"]
 repository = "https://github.com/debanjanbasu/grr-cli"
@@ -91,7 +82,6 @@ cli = ["dep:tracing-subscriber", "dep:clap_complete"]
 
 [profile.dev]
 opt-level = 1
-panic = "abort"
 incremental = true
 debug = 1
 
@@ -102,14 +92,10 @@ opt-level = 3
 opt-level = 3
 lto = "fat"
 codegen-units = 1
-# Skips the panic hook and message formatting entirely; paired with
-# build-std in .cargo/config.toml so std loses its panic strings too.
-panic = "immediate-abort"
+panic = "abort"
 strip = "symbols"
 incremental = false
 overflow-checks = false
-# Keep local filesystem paths out of distributed binaries.
-trim-paths = "all"
 
 [profile.release.build-override]
 opt-level = 3
