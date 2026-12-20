@@ -32,10 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         timeout-minutes: 2
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         timeout-minutes: 5
-        with:
-          components: rust-src
       - uses: Swatinem/rust-cache@v2
         timeout-minutes: 5
         with:
@@ -53,10 +51,10 @@ jobs:
       # twice on a cold cache. A build error surfaces here instead.
       - name: Test
         timeout-minutes: 30
-        run: cargo nextest run --all-features
+        run: cargo nextest run --locked --all-features
       - name: Test doctests
         timeout-minutes: 15
-        run: cargo test --doc
+        run: cargo test --locked --doc
 
   clippy:
     if: github.event_name != 'schedule'
@@ -66,14 +64,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         timeout-minutes: 2
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         timeout-minutes: 5
         with:
-          components: clippy, rust-src
+          components: clippy
       - uses: Swatinem/rust-cache@v2
         timeout-minutes: 5
       - name: Lint
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
       - name: Package the crate (publish / docs.rs gate)
         timeout-minutes: 10
         # The documented no-env gate (AGENTS.md): `cargo package --allow-dirty`
@@ -83,7 +81,7 @@ jobs:
         # that package-level view. Runs here (the single-OS ubuntu Rust job, not
         # the ubuntu+windows test matrix) because the check is platform-
         # independent and duplicating it per matrix leg is pure waste.
-        run: cargo package --allow-dirty
+        run: cargo package --locked --allow-dirty
 
   fmt:
     if: github.event_name != 'schedule'
@@ -93,14 +91,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         timeout-minutes: 2
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         timeout-minutes: 5
         with:
-          # This job only runs `cargo fmt`; rust-src was carried over from the
-          # other jobs but nothing here needs it.
           components: rustfmt
       - name: Check formatting
         run: cargo fmt --all -- --check
+
+  msrv:
+    if: github.event_name != 'schedule'
+    name: msrv (1.89)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      # Override rust-toolchain.toml (stable) for rust-cache and cargo.
+      RUSTUP_TOOLCHAIN: "1.89.0"
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 2
+      - uses: dtolnay/rust-toolchain@e7034d06f556bc56f6786eea364de027532b4da5 # 1.89.0
+        timeout-minutes: 5
+      - uses: Swatinem/rust-cache@v2
+        timeout-minutes: 5
+        with:
+          key: msrv
+      - name: Check compilation on MSRV
+        run: cargo check --locked --all-targets
 
   scripts:
     if: github.event_name != 'schedule'
@@ -180,10 +196,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         timeout-minutes: 2
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         timeout-minutes: 5
         with:
-          components: clippy, rust-src
+          components: clippy
       - uses: Swatinem/rust-cache@v2
         timeout-minutes: 5
         with:
@@ -191,7 +207,7 @@ jobs:
           # different target dir; sharing a key would evict each other.
           key: cli-only
       - name: Clippy (no default features, cli only)
-        run: cargo clippy --no-default-features --features cli -- -D warnings
+        run: cargo clippy --locked --no-default-features --features cli -- -D warnings
 
   security:
     name: security audit
@@ -210,22 +226,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         timeout-minutes: 2
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         timeout-minutes: 5
-      # Cargo.lock is deliberately untracked (.gitignore): every build resolves
-      # the latest semver-compatible versions instead of pinning. cargo-audit,
-      # however, reads a lockfile, and rustsec/audit-check passes
-      # `--file ./Cargo.lock` unconditionally — with no lock in the tree the
-      # job failed on EVERY run ("not found: Couldn't load ./Cargo.lock" →
-      # "Unexpected end of JSON input"), invisibly, because continue-on-error
-      # below keeps the run green. Resolve the graph the way a build does and
-      # audit that: the versions a fresh build will use are the ones worth
-      # checking against advisories.
-      - name: Resolve the lockfile the audit reads
-        timeout-minutes: 5
-        run: cargo generate-lockfile
       - name: Audit Rust dependencies
         uses: rustsec/audit-check@v2
         timeout-minutes: 10
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  ci-ok:
+    if: always() && github.event_name != 'schedule'
+    name: ci-ok
+    needs: [test, clippy, fmt, msrv, scripts, site, feature-subset, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}

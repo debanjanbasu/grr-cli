@@ -1,7 +1,6 @@
 use std::env;
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 const CLIENT_ID: &str = "GRR_CLIENT_ID";
 const CLIENT_SECRET: &str = "GRR_CLIENT_SECRET";
@@ -13,38 +12,13 @@ const DEVICE_CLIENT_ID: &str = "GRR_DEVICE_CLIENT_ID";
 const DEVICE_CLIENT_SECRET: &str = "GRR_DEVICE_CLIENT_SECRET";
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=RUSTC");
     println!("cargo:rerun-if-env-changed={CLIENT_ID}");
     println!("cargo:rerun-if-env-changed={CLIENT_SECRET}");
     println!("cargo:rerun-if-env-changed={DEVICE_CLIENT_ID}");
     println!("cargo:rerun-if-env-changed={DEVICE_CLIENT_SECRET}");
     println!("cargo:rerun-if-changed=build.rs");
 
-    require_nightly();
-
     inject_default_oauth_client();
-}
-
-/// grr needs Rust nightly: HTTP/3 (rustls + quinn) needs reqwest's
-/// unstable `http3` feature, which requires `-Z`-era nightly APIs.
-fn require_nightly() {
-    let rustc = env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let Ok(output) = Command::new(rustc).arg("--version").output() else {
-        return;
-    };
-    if !output.status.success() {
-        return;
-    }
-
-    let version = String::from_utf8_lossy(&output.stdout);
-    let Some(toolchain) = version.split_whitespace().nth(1) else {
-        return;
-    };
-    if !toolchain.contains("-nightly") {
-        panic!(
-            "grr requires Rust nightly: HTTP/3 (rustls + quinn) needs reqwest's unstable `http3` feature, which requires `-Z`-era nightly APIs. Install it with `rustup toolchain install nightly`."
-        );
-    }
 }
 
 /// Compile the default OAuth client into the binary when the build
