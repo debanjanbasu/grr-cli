@@ -23,11 +23,14 @@
 // Exit: 1 when any check failed, 0 otherwise (warnings never fail).
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const REPO = 'debanjanbasu/grr-cli';
 const SITE = 'https://grr-cli.pages.dev';
 const TAP_FORMULA = 'https://raw.githubusercontent.com/debanjanbasu/homebrew-tap/main/Formula/grr.rb';
+const USER_AGENT = 'grr-verify-delivery (https://github.com/debanjanbasu/grr-cli)';
 const GRACE_HOURS = 12;
 const STATS_MAX_AGE_DAYS = 7;
 
@@ -36,6 +39,11 @@ const EXPECTED_ASSETS = [
   'grr-demo.gif',
 ];
 const ARCHIVE_SUFFIXES = ['linux-x86_64.tar.zst', 'linux-aarch64.tar.zst', 'macos-aarch64.tar.zst', 'windows-x86_64.zip', 'windows-aarch64.zip'];
+const UNIX_ARCHIVES = [
+  { target: 'linux-x86_64', suffix: 'linux-x86_64.tar.zst', platform: 'linux', arch: 'x64' },
+  { target: 'linux-aarch64', suffix: 'linux-aarch64.tar.zst', platform: 'linux', arch: 'arm64' },
+  { target: 'macos-aarch64', suffix: 'macos-aarch64.tar.zst', platform: 'darwin', arch: 'arm64' },
+] as const;
 
 interface Check {
   name: string;
@@ -55,9 +63,21 @@ async function fetchText(url: string): Promise<string | null> {
       redirect: 'follow',
       // crates.io 403s requests without a User-Agent (verified: 403 bare, 200
       // with one); the other endpoints tolerate it, so one header serves all.
-      headers: { 'cache-control': 'no-cache', 'user-agent': 'grr-verify-delivery (https://github.com/debanjanbasu/grr-cli)' },
+      headers: { 'cache-control': 'no-cache', 'user-agent': USER_AGENT },
     });
     return response.ok ? await response.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchBytes(url: string): Promise<Uint8Array | null> {
+  try {
+    const response = await fetch(url, {
+      redirect: 'follow',
+      headers: { 'cache-control': 'no-cache', 'user-agent': USER_AGENT },
+    });
+    return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
   } catch {
     return null;
   }
@@ -95,9 +115,20 @@ const tag = `v${version}`;
 // The release, fetched first: its age drives the grace policy for the
 // channels that necessarily lag behind it.
 const release = ghJson(['api', `repos/${REPO}/releases/tags/${tag}`]);
+const assetUrls = new Map<string, string>();
 const assets: string[] = (() => {
   const list = member(release, 'assets');
-  return Array.isArray(list) ? list.flatMap((a) => (typeof member(a, 'name') === 'string' ? [member(a, 'name') as string] : [])) : [];
+  if (!Array.isArray(list)) return [];
+  const names: string[] = [];
+  for (const a of list) {
+    const name = member(a, 'name');
+    const url = member(a, 'browser_download_url');
+    if (typeof name === 'string') {
+      names.push(name);
+      if (typeof url === 'string') assetUrls.set(name, url);
+    }
+  }
+  return names;
 })();
 const publishedAt = member(release, 'published_at');
 // A tag can exist while its release is still being built (the release job
@@ -124,6 +155,64 @@ if (release === null) {
   // "still landing", not a failure — the verifier caught exactly that race
   // on v0.9.1 before this policy applied here.
   record(`release ${tag} assets`, missing.length === 0 ? 'ok' : grace ? 'warn' : 'fail', missing.length === 0 ? `${assets.length} assets present` : `missing: ${missing.join(', ')}${grace ? ' (within the release grace window)' : ''}`);
+
+  for (const entry of UNIX_ARCHIVES) {
+    const assetName = `grr-${tag}-${entry.suffix}`;
+    const url = assetUrls.get(assetName);
+    if (url === undefined) continue;
+
+    const dir = mkdtempSync(join(tmpdir(), 'grr-verify-'));
+    try {
+      const bytes = await fetchBytes(url);
+      if (bytes === null) {
+        record(`archive ${entry.target}`, 'fail', `failed to download ${assetName}`);
+        continue;
+      }
+      const archivePath = join(dir, assetName);
+      const tarPath = join(dir, 'archive.tar');
+      const extractDir = join(dir, 'out');
+      writeFileSync(archivePath, bytes);
+      mkdirSync(extractDir);
+
+      const zstdRes = spawnSync('zstd', ['-d', '-f', archivePath, '-o', tarPath], { encoding: 'utf8' });
+      if (zstdRes.status !== 0) {
+        record(`archive ${entry.target}`, 'fail', `zstd decompress failed: ${(zstdRes.stderr || zstdRes.error?.message || 'unknown error').trim()}`);
+        continue;
+      }
+      const tarRes = spawnSync('tar', ['-xpf', tarPath, '-C', extractDir, 'grr'], { encoding: 'utf8' });
+      if (tarRes.status !== 0) {
+        record(`archive ${entry.target}`, 'fail', `tar extract failed: ${(tarRes.stderr || tarRes.error?.message || 'unknown error').trim()}`);
+        continue;
+      }
+
+      const binPath = join(extractDir, 'grr');
+      if (!existsSync(binPath)) {
+        record(`archive ${entry.target}`, 'fail', `${assetName} did not extract grr`);
+        continue;
+      }
+      const stat = lstatSync(binPath);
+      const mode = stat.mode & 0o777;
+      const modeStr = `0${mode.toString(8).padStart(3, '0')}`;
+      if (!stat.isFile() || mode !== 0o755) {
+        record(`archive ${entry.target}`, 'fail', `grr mode is ${modeStr}, expected 0755`);
+        continue;
+      }
+
+      if (process.platform === entry.platform && process.arch === entry.arch) {
+        const runRes = spawnSync(binPath, ['--version'], { encoding: 'utf8', timeout: 10_000 });
+        const reported = /^grr\s+(\S+)/m.exec(runRes.stdout ?? '')?.[1];
+        if (runRes.status !== 0 || reported !== version) {
+          record(`archive ${entry.target}`, 'fail', `mode 0755, but grr --version failed (exit ${runRes.status ?? 'error'}, got ${reported ?? 'none'}): ${(runRes.stderr || runRes.stdout || runRes.error?.message || '').trim()}`);
+        } else {
+          record(`archive ${entry.target}`, 'ok', `mode 0755, grr --version ok`);
+        }
+      } else {
+        record(`archive ${entry.target}`, 'ok', `mode 0755 (foreign arch; execution skipped)`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
 }
 
 // The changelog: every released version must have its own section in the
