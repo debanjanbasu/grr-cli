@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T12:09:12.173Z",
+  "generatedAt": "2026-12-24T03:33:53.573Z",
   "repository": "debanjanbasu/grr-cli",
   "releases": [
     {
@@ -557,6 +557,12 @@
           "key": "other",
           "heading": "Other",
           "items": [
+            {
+              "description": "refresh daily benchmark snapshot",
+              "scope": "compare",
+              "type": "bench",
+              "note": null
+            },
             {
               "description": "refresh daily benchmark snapshot",
               "scope": "compare",
