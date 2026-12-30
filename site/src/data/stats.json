@@ -1,8 +1,8 @@
 {
   "version": "2.5.1",
   "crateDownloads": 454,
-  "crateDownloads30d": 418,
-  "githubDownloads": 595,
+  "crateDownloads30d": 409,
+  "githubDownloads": 599,
   "latestRelease": "v2.5.1",
   "latestReleaseDate": "2026-10-27T13:37:11Z",
   "binarySizes": {
@@ -15,5 +15,5 @@
   "nonPlatformAssets": {
     "winget-manifests": 905
   },
-  "updatedAt": "2026-12-28T14:03:15.950Z"
+  "updatedAt": "2026-12-30T12:42:21.142Z"
 }
